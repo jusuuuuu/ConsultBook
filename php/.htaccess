@@ -1,0 +1,14 @@
+# ==========================================
+# ConsultBook - Internal PHP File Protection
+# ==========================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Allow the admin monitoring JSON endpoint.
+    # It performs its own admin-session validation.
+    # Block direct HTTP access to other PHP helpers.
+    RewriteRule ^(?!admin_security_data\.php$)[^/]+\.php$ - [R=404,L,NC]
+</IfModule>

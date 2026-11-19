@@ -1,0 +1,36 @@
+/* ConsultBook - My Schedule presentation only.
+   Append to the bottom of existing css/style.css. */
+.cb-schedule-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-schedule-empty {
+    text-align: center;
+}
+
+.cb-schedule-status {
+    text-transform: capitalize;
+    font-weight: bold;
+    color: #657786;
+}
+
+.cb-schedule-status[data-status="confirmed"] {
+    color: #277a4d;
+}
+
+.cb-schedule-status[data-status="cancelled"] {
+    color: #c0392b;
+}
+
+.cb-schedule-action-form {
+    display: inline;
+}
+
+.cb-schedule-complete-button {
+    background: #277a4d;
+}
+
+.cb-schedule-cancel-button {
+    color: #c0392b;
+}

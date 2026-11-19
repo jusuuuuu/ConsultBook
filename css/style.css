@@ -1,0 +1,930 @@
+/* =========================================================
+   Consultation Booking System — Stylesheet
+   Palette + layout inspired by the ConsultEase interface.
+   ========================================================= */
+
+:root {
+    --primary:        #234e70;
+    --primary-dark:   #193b56;
+    --primary-light:  #eaf3f9;
+
+    --bg:             #f5f7fa;
+    --white:          #ffffff;
+
+    --text:           #1f2933;
+    --text-muted:     #657786;
+
+    --border:         #d8dee4;
+
+    --error:          #c0392b;
+    --error-bg:       #fdf0ef;
+
+    --success:        #277a4d;
+    --success-bg:     #edf8f2;
+
+    --shadow:         0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* ---------- Layout ---------- */
+
+.page-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.branding-section {
+    width: 42%;
+    background: var(--primary);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+}
+
+.brand-content {
+    max-width: 450px;
+}
+
+.brand-content h1 {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    font-size: 18px;
+    opacity: 0.9;
+    margin-bottom: 25px;
+}
+
+.description {
+    font-size: 15px;
+    line-height: 1.7;
+    opacity: 0.8;
+}
+
+.logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+/* ---------- Form side ---------- */
+
+.form-section {
+    width: 58%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 30px;
+    overflow-y: auto;
+}
+
+.form-container {
+    width: 100%;
+    max-width: 480px;
+    background: var(--white);
+    padding: 42px;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.form-container.wide {
+    max-width: 520px;
+}
+
+/* Mobile-only logo block, hidden on desktop */
+.mobile-logo {
+    display: none;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.mobile-logo .logo {
+    margin: 0 auto 12px;
+}
+
+.mobile-logo h1 {
+    color: var(--primary);
+    font-size: 25px;
+}
+
+/* ---------- Form header ---------- */
+
+.form-header {
+    margin-bottom: 30px;
+}
+
+.form-header h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.form-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ---------- Form fields ---------- */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 46px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 13px;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(35, 78, 112, 0.12);
+}
+
+.form-group input::placeholder {
+    color: #9aa5ad;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* ---------- Password wrapper ---------- */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 70px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 8px;
+}
+
+.password-toggle:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Validation ---------- */
+
+.input-error {
+    border-color: var(--error) !important;
+    background: var(--error-bg) !important;
+}
+
+.error-message {
+    display: block;
+    color: var(--error);
+    font-size: 12px;
+    margin-top: 6px;
+    min-height: 0;
+}
+
+/* ---------- Feedback banners ---------- */
+
+.form-feedback {
+    display: none;
+    padding: 11px 13px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.form-feedback.error {
+    display: block;
+    background: var(--error-bg);
+    color: var(--error);
+}
+
+.form-feedback.success {
+    display: block;
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+/* ---------- Checkbox row ---------- */
+
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 10px 0 4px;
+}
+
+.checkbox-group input {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+}
+
+.checkbox-group label {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+/* ---------- Primary button ---------- */
+
+.primary-button {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.primary-button:hover {
+    background: var(--primary-dark);
+}
+
+.primary-button:active {
+    transform: scale(0.99);
+}
+
+/* ---------- Form footer ---------- */
+
+.form-footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.form-footer a {
+    color: var(--primary);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.form-footer a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Security notice ---------- */
+
+.security-notice {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+    padding: 13px;
+    border-radius: 9px;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.security-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.security-notice strong {
+    font-size: 12px;
+}
+
+.security-notice p {
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 4px;
+    opacity: 0.85;
+}
+
+/* ---------- Dashboard ---------- */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    background: var(--primary);
+    color: var(--white);
+}
+
+.topbar-brand {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+}
+
+.dashboard-main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 30px;
+}
+
+.dashboard-main h1 {
+    margin-bottom: 6px;
+}
+
+.muted {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: var(--white);
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.card p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.btn-secondary {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.btn-secondary:hover {
+    background: #dbe8f1;
+}
+
+.btn-sm {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 850px) {
+    .page-container {
+        display: block;
+    }
+
+    .branding-section {
+        display: none;
+    }
+
+    .form-section {
+        width: 100%;
+        min-height: 100vh;
+        padding: 25px 15px;
+    }
+
+    .form-container {
+        box-shadow: none;
+        padding: 30px 24px;
+    }
+
+    .mobile-logo {
+        display: block;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-section {
+        padding: 15px 10px;
+    }
+
+    .form-container {
+        padding: 25px 18px;
+    }
+
+    .form-header h2 {
+        font-size: 24px;
+    }
+}
+/* ---------- Password strength meter ---------- */
+
+.password-strength {
+    width: 100%;
+    height: 5px;
+    background: #e8edf1;
+    border-radius: 10px;
+    margin-top: 9px;
+    overflow: hidden;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0;
+    border-radius: 10px;
+    transition: width 0.25s ease, background 0.25s ease;
+}
+
+.strength-text {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* ---------- Data Tables ---------- */
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+    background-color: var(--bg);
+    font-weight: bold;
+    color: var(--text);
+}
+
+.data-table tr:hover {
+    background-color: #fcfcfc;
+}
+
+
+/* ==========================================
+   CONSULTBOOK SESSION EXPIRATION MODAL
+   ========================================== */
+
+.cb-idle-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(12, 28, 45, 0.75);
+    backdrop-filter: blur(5px);
+}
+
+.cb-idle-overlay[hidden] {
+    display: none !important;
+}
+
+.cb-idle-dialog {
+    background: #ffffff;
+    width: 100%;
+    max-width: 450px;
+
+    padding: 36px 32px;
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+
+    animation: cbModalAppear 0.3s ease-out;
+}
+
+.cb-idle-dialog h2 {
+    margin: 0 0 14px;
+
+    color: #193b56;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.cb-idle-dialog p {
+    color: #657786;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cb-idle-countdown {
+    margin: 24px 0;
+    font-size: 15px;
+}
+
+.cb-idle-countdown strong {
+    display: block;
+    margin-top: 8px;
+
+    font-size: 42px;
+    font-weight: 700;
+    color: #d9534f;
+}
+
+.cb-idle-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.cb-idle-actions .btn {
+    flex: 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.cb-idle-error {
+    margin-top: 16px;
+    color: #c0392b !important;
+    font-size: 13px !important;
+}
+
+@keyframes cbModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .cb-idle-dialog {
+        padding: 28px 20px;
+        border-radius: 16px;
+    }
+
+    .cb-idle-dialog h2 {
+        font-size: 21px;
+    }
+
+    .cb-idle-actions {
+        flex-direction: column;
+    }
+
+    .cb-idle-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cb-idle-dialog {
+        animation: none;
+    }
+}
+
+/* ==========================================
+   ConsultBook - Registration Field Indicators
+   ========================================== */
+
+.cb-required {
+    color: #c0392b;
+    font-weight: 700;
+    margin-left: 2px;
+}
+
+.cb-optional {
+    color: #c0392b;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.error-text {
+    display: block;
+    color: #c0392b;
+    font-size: 12px;
+    margin-top: 5px;
+    line-height: 1.4;
+}
+
+/* ==========================================
+   ConsultBook - My Bookings Styles
+   ========================================== */
+
+.cb-booking-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-bookings-empty {
+    text-align: center;
+}
+
+/* Booking status */
+.cb-booking-status {
+    text-transform: capitalize;
+    font-weight: bold;
+    color: #657786;
+}
+
+.cb-booking-status[data-status="confirmed"] {
+    color: #277a4d;
+}
+
+.cb-booking-status[data-status="cancelled"] {
+    color: #c0392b;
+}
+
+/* Cancellation form */
+.cb-cancel-form {
+    display: inline;
+}
+
+/* Cancellation button */
+.cb-cancel-button {
+    background: none;
+    border: none;
+    color: #c0392b;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0;
+}
+
+.cb-cancel-button:hover,
+.cb-cancel-button:focus-visible {
+    text-decoration-thickness: 2px;
+}
+
+/* ==========================================
+   ConsultBook - My Schedule Styles
+   ========================================== */
+
+.cb-schedule-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-schedule-empty {
+    text-align: center;
+}
+
+/* Consultation status */
+.cb-schedule-status {
+    text-transform: capitalize;
+    font-weight: bold;
+    color: #657786;
+}
+
+.cb-schedule-status[data-status="confirmed"] {
+    color: #277a4d;
+}
+
+.cb-schedule-status[data-status="cancelled"] {
+    color: #c0392b;
+}
+
+/* Instructor action buttons */
+.cb-schedule-action-form {
+    display: inline;
+}
+
+.cb-schedule-complete-button {
+    background: #277a4d;
+}
+
+.cb-schedule-cancel-button {
+    color: #c0392b;
+}
+
+/* ==========================================
+   ConsultBook - Manage Availability Layout
+   Replaces inline styles; preserves existing UI.
+   ========================================== */
+
+.cb-availability-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-availability-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.cb-availability-field {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.cb-availability-list {
+    margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+    .cb-availability-form {
+        flex-wrap: wrap;
+    }
+
+    .cb-availability-field {
+        flex: 1 1 180px;
+    }
+}
+
+/* ==========================================
+   ConsultBook - Book Consultation Styles
+   ========================================== */
+
+.cb-book-consultation-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-book-consultation-form {
+    display: flex;
+    gap: 5px;
+}
+
+.cb-book-consultation-topic {
+    padding: 5px;
+    font-size: 12px;
+}
+
+/* ==========================================
+   ConsultBook - My Profile Styles
+   ========================================== */
+
+.cb-profile-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-profile-card {
+    max-width: 600px;
+}
+
+/* ==========================================
+   ConsultBook - OTP Verification Page
+   ========================================== */
+
+/* OTP page layout */
+.cb-otp-form-section {
+    width: 100%;
+}
+
+.cb-otp-card {
+    max-width: 400px;
+}
+
+/* Feedback messages */
+.cb-otp-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+/* Return to Login button */
+.cb-otp-return-login {
+    display: block;
+    text-align: center;
+}
+
+/* Six-digit OTP input */
+.form-group input.cb-otp-code {
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 5px;
+}
+
+/* Resend section */
+.cb-otp-resend-section {
+    text-align: center;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+/* Cancel link */
+.cb-otp-back-text {
+    margin-top: 15px;
+}
+
+.cb-otp-cancel-link {
+    color: #c0392b;
+}
+
+/* ==========================================
+   ConsultBook - Dashboard and Header Cleanup
+   Section 15: External CSS
+   ========================================== */
+
+/* Original ConsultBook header branding */
+
+/* ConsultBook header branding */
+.topbar-brand a.cb-header-brand-link,
+.topbar-brand a.cb-header-brand-link:link,
+.topbar-brand a.cb-header-brand-link:visited {
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+
+.topbar-brand a.cb-header-brand-link:hover,
+.topbar-brand a.cb-header-brand-link:focus-visible {
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+
+
+/* Admin Security Monitor card */
+.cb-dashboard-security-card {
+    border: 2px solid var(--primary);
+}

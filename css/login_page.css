@@ -1,0 +1,50 @@
+/* ConsultBook — Login presentation extracted from login.php.
+   Original split-screen branding and form styles stay in style.css. */
+
+.cb-login-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-login-captcha-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.cb-login-captcha-image {
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.cb-login-captcha-input {
+    flex: 1;
+    min-width: 0;
+    text-transform: uppercase;
+}
+
+.cb-login-links {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.cb-login-forgot {
+    color: #c0392b;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.cb-login-register {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.cb-login-button-locked,
+.cb-login-register.cb-login-link-locked {
+    opacity: 0.5;
+}
+
+.cb-login-register.cb-login-link-locked {
+    pointer-events: none;
+    cursor: default;
+}

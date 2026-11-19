@@ -1,0 +1,27 @@
+# Private configuration
+.env
+.env.*
+!.env.example
+config.php
+php/config.php
+secrets/
+
+# Composer dependencies
+/vendor/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+otp_log.txt
+security_notifications_test.log
+
+# Backups
+/backups/
+*.zip
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

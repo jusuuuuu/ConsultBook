@@ -1,0 +1,166 @@
+/* ==========================================
+   ConsultBook - Registration Page Layout
+   ========================================== */
+
+/* Existing registration layout */
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.form-row > div {
+    flex: 1;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.error-text {
+    display: block;
+    color: #c0392b;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* Main registration layout */
+
+.cb-register-main {
+    align-items: flex-start;
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+
+.cb-register-form-section {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    display: block;
+}
+
+.form-container.wide.cb-register-card {
+    max-width: 100%;
+}
+
+/* General validation feedback */
+
+.cb-register-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-register-error-list {
+    margin-left: 20px;
+}
+
+/* Hidden anti-bot field */
+
+.cb-register-honeypot {
+    display: none;
+}
+
+/* Registration section headings */
+
+.cb-register-heading {
+    margin: 20px 0 15px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+}
+
+.cb-register-heading-first {
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+}
+
+/* Optional field labels */
+
+.cb-register-optional {
+    color: #c0392b;
+    font-size: 10px;
+}
+
+.cb-register-optional-extension {
+    font-size: 11px;
+}
+
+/* Username availability feedback */
+
+.cb-register-username-status {
+    display: block;
+    margin-top: 6px;
+}
+
+/* Security questions */
+
+.cb-register-questions-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+}
+
+
+/* Security Questions - Remove redundant outer box */
+
+
+.cb-register-question-box {
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+/* CAPTCHA */
+
+.cb-register-captcha-row {
+    align-items: center;
+}
+
+.form-row > .cb-register-captcha-image-group {
+    flex: 0 0 150px;
+}
+
+.cb-register-captcha-image {
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.cb-register-captcha-input {
+    text-transform: uppercase;
+}
+
+/* Privacy consent */
+
+.cb-register-consent {
+    margin-bottom: 25px;
+}
+
+.cb-register-privacy-link {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* Return to Login */
+
+.cb-register-login-footer {
+    margin-top: 20px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .cb-register-captcha-row {
+        flex-wrap: wrap;
+    }
+
+    .form-row > .cb-register-captcha-image-group {
+        flex: 0 1 150px;
+    }
+}

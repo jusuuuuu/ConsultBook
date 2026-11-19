@@ -1,0 +1,21 @@
+
+# ==========================================
+# ConsultBook - Apache Security Configuration
+# ==========================================
+
+# Use login.php as the default entry page
+DirectoryIndex login.php
+
+# Disable directory browsing
+Options -Indexes
+
+# Required security headers
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Prevent access to sensitive files
+<FilesMatch "^(config\.sample\.php|\.env(?:\..*)?|.*\.(sql|log|bak|ini))$">
+    Require all denied
+</FilesMatch>

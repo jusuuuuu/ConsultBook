@@ -1,0 +1,20 @@
+/* ================================================
+   ConsultBook - Book Consultation (Section 15)
+   Paste at the END of existing css/style.css.
+   Replaces three inline style attributes only.
+   ================================================ */
+
+.cb-book-consultation-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.cb-book-consultation-form {
+    display: flex;
+    gap: 5px;
+}
+
+.cb-book-consultation-topic {
+    padding: 5px;
+    font-size: 12px;
+}

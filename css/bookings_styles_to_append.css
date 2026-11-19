@@ -1,0 +1,17 @@
+/* ConsultBook — My Bookings styles, moved from inline attributes. */
+.cb-booking-feedback { display: block; margin-bottom: 20px; }
+.cb-bookings-empty { text-align: center; }
+.cb-booking-status { text-transform: capitalize; font-weight: bold; color: #657786; }
+.cb-booking-status[data-status="confirmed"] { color: #277a4d; }
+.cb-booking-status[data-status="cancelled"] { color: #c0392b; }
+.cb-cancel-form { display: inline; }
+.cb-cancel-button {
+    background: none;
+    border: none;
+    color: #c0392b;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0;
+}
+.cb-cancel-button:hover, .cb-cancel-button:focus-visible { text-decoration-thickness: 2px; }

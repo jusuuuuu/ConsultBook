@@ -1,0 +1,27 @@
+/* ConsultBook - Registration Verification */
+
+.cb-registration-verify-section {
+    width: 100%;
+}
+
+.cb-registration-verify-card {
+    max-width: 450px;
+}
+
+.cb-registration-verify-feedback {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.form-group input.cb-registration-verify-code {
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 5px;
+}
+
+.cb-registration-verify-resend {
+    text-align: center;
+    margin-top: 20px;
+    border-top: 1px solid var(--border, #d8dee4);
+    padding-top: 20px;
+}

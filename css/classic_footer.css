@@ -1,0 +1,43 @@
+/* ConsultBook: original split-screen and protected header, with a modest footer.
+   This file intentionally does NOT change branding, panels, cards or navigation. */
+
+body:has(> .cb-site-footer) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* The original Login/Register area used a full viewport; reserve room
+   for the footer without changing the 42% / 58% split-screen design. */
+body:has(> .cb-site-footer) > .page-container {
+    flex: 1 0 auto;
+    min-height: calc(100vh - 52px);
+    min-height: calc(100dvh - 52px);
+}
+
+/* Push the footer below short protected dashboard pages. */
+body:has(> .cb-site-footer) > .dashboard-main {
+    flex: 1 0 auto;
+    width: 100%;
+}
+
+.cb-site-footer {
+    width: 100%;
+    min-height: 52px;
+    margin-top: auto;
+    padding: 16px 14px;
+    text-align: center;
+    font: 12px/1.6 Arial, Helvetica, sans-serif;
+    color: #657786;
+    background: #f5f7fa;
+    border-top: 1px solid #d8dee4;
+}
+
+@media (max-width: 850px) {
+    /* Existing mobile CSS hides the branding panel. Avoid an extra
+       100vh form section in addition to the footer. */
+    body:has(> .cb-site-footer) > .page-container > .form-section {
+        min-height: 0;
+    }
+}

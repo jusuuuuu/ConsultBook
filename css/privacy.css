@@ -1,0 +1,120 @@
+/*
+ * ConsultBook Privacy Notice
+ * External stylesheet
+ */
+
+.privacy-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+}
+
+.privacy-site-name {
+    padding: 18px 24px 12px;
+    color: var(--primary);
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.privacy-header {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.privacy-header-content {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 18px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.privacy-header nav {
+    display: flex;
+    gap: 18px;
+}
+
+.privacy-header a {
+    color: var(--white);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.privacy-header a:hover,
+.privacy-header a:focus-visible {
+    text-decoration: underline;
+}
+
+.privacy-wrapper {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    flex: 1;
+}
+
+.privacy-card {
+    padding: 32px;
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+    line-height: 1.65;
+}
+
+.privacy-card h1 {
+    font-size: 28px;
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+.privacy-card h2 {
+    font-size: 18px;
+    line-height: 1.4;
+    margin-top: 24px;
+    margin-bottom: 8px;
+}
+
+.privacy-card p {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+
+.privacy-card .privacy-lead {
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+.privacy-actions {
+    margin-top: 26px;
+}
+
+.privacy-footer {
+    padding: 16px 20px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+
+    .privacy-header-content {
+        flex-wrap: wrap;
+    }
+
+    .privacy-wrapper {
+        padding: 16px 12px;
+    }
+
+    .privacy-card {
+        padding: 22px 18px;
+    }
+
+    .privacy-card h1 {
+        font-size: 24px;
+    }
+}
