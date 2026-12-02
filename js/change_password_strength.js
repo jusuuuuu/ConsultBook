@@ -11,13 +11,31 @@
 
     if (!form || !password || !confirmation || !fill || !label) return;
 
+    // Password visibility is presentation-only; strength and server validation
+    // always use the same input values regardless of whether they are visible.
+    form.querySelectorAll('[data-password-toggle]').forEach(button => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.dataset.passwordToggle);
+            if (!input) return;
+            const nowVisible = input.type === 'password';
+            input.type = nowVisible ? 'text' : 'password';
+            button.textContent = nowVisible ? 'Hide' : 'Show';
+            button.setAttribute('aria-pressed', String(nowVisible));
+            button.setAttribute('aria-label', (nowVisible ? 'Hide ' : 'Show ') +
+                (input === confirmation ? 'confirmed password' : 'new password'));
+        });
+    });
+
+    const min = Number(password.minLength) || 8;
+    const max = Number(password.maxLength) || 64;
+
     function strength(value) {
         let classes = 0;
         if (/[a-z]/.test(value)) classes++;
         if (/[A-Z]/.test(value)) classes++;
         if (/[0-9]/.test(value)) classes++;
         if (/[^A-Za-z0-9]/.test(value)) classes++;
-        if (value.length < 8 || classes < 3) return 'Weak';
+        if (value.length < min || value.length > max || classes < 3) return 'Weak';
         if (value.length >= 12 && classes === 4) return 'Strong';
         return 'Medium';
     }
@@ -27,7 +45,9 @@
         const level = strength(value);
         fill.dataset.level = level.toLowerCase();
         label.textContent = 'Strength: ' + level +
-            ' — use at least three character types (lowercase, uppercase, numbers, symbols).';
+            (level === 'Strong'
+                ? ' — Password meets the requirement.'
+                : ' — Strong required: 12–64 characters with uppercase, lowercase, a number and a symbol.');
         return level;
     }
 
@@ -45,9 +65,9 @@
         passwordError.textContent = '';
         confirmationError.textContent = '';
 
-        if (level === 'Weak') {
+        if (level !== 'Strong') {
             event.preventDefault();
-            passwordError.textContent = 'Password is too weak. Use at least three character types.';
+            passwordError.textContent = 'A Strong password is required.';
             password.focus();
         } else if (password.value !== confirmation.value) {
             event.preventDefault();

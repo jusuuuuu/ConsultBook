@@ -4,6 +4,7 @@
 
 require_once __DIR__ . '/php/session.php';
 require_once __DIR__ . '/php/security_policy.php';
+require_once __DIR__ . '/php/registration_password_policy.php';
 require_once __DIR__ . '/php/db.php';
 require_once __DIR__ . '/php/functions.php';
 require_once __DIR__ . '/php/security_notifications.php';
@@ -44,24 +45,6 @@ $password_error = '';
 $repassword_error = '';
 $form_error = '';
 
-// Shared rules for the live strength meter and server-side enforcement.
-function cbPasswordStrength(string $value): string
-{
-    $classes = 0;
-    $classes += (int)(bool)preg_match('/[a-z]/', $value);
-    $classes += (int)(bool)preg_match('/[A-Z]/', $value);
-    $classes += (int)(bool)preg_match('/[0-9]/', $value);
-    $classes += (int)(bool)preg_match('/[^A-Za-z0-9]/', $value);
-
-    if (strlen($value) < CB_PASSWORD_MIN_LENGTH || $classes < 3) {
-        return 'Weak';
-    }
-    if (strlen($value) >= 12 && $classes === 4) {
-        return 'Strong';
-    }
-    return 'Medium';
-}
-
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $submitted_token = $_POST['csrf_token'] ?? null;
 
@@ -79,23 +62,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $password = $_POST['password'] ?? null;
         $repassword = $_POST['repassword'] ?? null;
 
-        if (!is_string($password)) {
-            $password_error = 'Enter a valid password.';
-        } elseif (
-            strlen($password) < CB_PASSWORD_MIN_LENGTH ||
-            strlen($password) > CB_PASSWORD_MAX_LENGTH
-        ) {
-            $password_error = 'Password must be between '
-                . CB_PASSWORD_MIN_LENGTH . ' and '
-                . CB_PASSWORD_MAX_LENGTH . ' characters.';
-        } elseif (cbPasswordStrength($password) === 'Weak') {
-            $password_error = 'Password is too weak. Include at least three of: '
-                . 'lowercase letters, uppercase letters, numbers, and symbols.';
-        }
-
-        if (!is_string($repassword) || $password !== $repassword) {
-            $repassword_error = 'Mismatch Password.';
-        }
+        // Use the same Strong-only rule as registration and signed-in changes.
+        $passwordErrors = cbRegistrationPasswordErrors($password, $repassword);
+        $password_error = $passwordErrors['password'];
+        $repassword_error = $passwordErrors['repassword'];
 
         if ($password_error === '' && $repassword_error === '') {
             try {
@@ -249,16 +219,20 @@ $csrf = generateCSRF();
                         <label for="cb-new-password">
                             New Password<span class="cb-required">*</span>
                         </label>
-                        <input
-                            type="password"
-                            name="password"
-                            id="cb-new-password"
-                            minlength="<?= (int)CB_PASSWORD_MIN_LENGTH ?>"
-                            maxlength="<?= (int)CB_PASSWORD_MAX_LENGTH ?>"
-                            autocomplete="new-password"
-                            required
-                            aria-describedby="cb-strength-label cb-password-error"
-                        >
+                        <div class="cb-password-input-wrap">
+                            <input
+                                type="password"
+                                name="password"
+                                id="cb-new-password"
+                                minlength="<?= (int)CB_PASSWORD_MIN_LENGTH ?>"
+                                maxlength="<?= (int)CB_PASSWORD_MAX_LENGTH ?>"
+                                autocomplete="new-password"
+                                required
+                                aria-describedby="cb-strength-label cb-password-error"
+                                placeholder="Enter a strong password"
+                            >
+                            <button type="button" class="cb-password-visibility" data-password-toggle="cb-new-password" aria-controls="cb-new-password" aria-pressed="false" aria-label="Show new password">Show</button>
+                        </div>
                         <div class="cb-strength-track" aria-hidden="true">
                             <div class="cb-strength-fill" id="cb-strength-fill" data-level=""></div>
                         </div>
@@ -274,14 +248,18 @@ $csrf = generateCSRF();
                         <label for="cb-confirm-password">
                             Re-enter Password<span class="cb-required">*</span>
                         </label>
-                        <input
-                            type="password"
-                            name="repassword"
-                            id="cb-confirm-password"
-                            autocomplete="new-password"
-                            required
-                            aria-describedby="cb-repassword-error"
-                        >
+                        <div class="cb-password-input-wrap">
+                            <input
+                                type="password"
+                                name="repassword"
+                                id="cb-confirm-password"
+                                autocomplete="new-password"
+                                required
+                                aria-describedby="cb-repassword-error"
+                                placeholder="Re-enter your password"
+                            >
+                            <button type="button" class="cb-password-visibility" data-password-toggle="cb-confirm-password" aria-controls="cb-confirm-password" aria-pressed="false" aria-label="Show confirmed password">Show</button>
+                        </div>
                         <div class="cb-field-error" id="cb-repassword-error" role="alert">
                             <?= htmlspecialchars($repassword_error, ENT_QUOTES, 'UTF-8') ?>
                         </div>
