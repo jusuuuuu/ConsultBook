@@ -375,3 +375,186 @@
     color: var(--muted);
 }
 
+
+/* ConsultBook account & availability refinements — shared color system. */
+.cb-redesign .cb-section-eyebrow{display:block;margin:0 0 7px;color:var(--amber-dark);font-size:10px;font-weight:850;letter-spacing:.15em}
+.cb-redesign .cb-card-title-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
+.cb-redesign .cb-card-title-row h2{font-size:clamp(21px,2.1vw,27px);margin:0;color:var(--ink)}
+.cb-redesign .cb-account-label{flex:none;display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:var(--nav-tint);color:var(--nav1);font-size:11px;font-weight:850}
+.cb-redesign .cb-profile-card{padding:clamp(22px,3vw,34px)}
+.cb-redesign .cb-profile-card > .muted{font-size:13px;line-height:1.65;margin:0 0 23px}
+.cb-redesign .cb-profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.cb-redesign .cb-profile-security-link{background:rgba(255,255,255,.11);color:white;border:1px solid rgba(255,255,255,.26);width:100%;margin-top:9px;min-height:43px}
+.cb-redesign .cb-profile-security-link:hover{background:rgba(255,255,255,.18);color:white}
+.cb-redesign .cb-password-input-wrap{position:relative;min-width:0;width:100%}
+.cb-redesign .cb-password-input-wrap input{width:100%;padding-right:78px !important}
+.cb-redesign .cb-password-visibility{position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;border-radius:9px;background:var(--nav-tint);color:var(--nav1);font-size:12px;font-weight:850;padding:8px 11px;min-width:54px;min-height:34px;cursor:pointer}
+.cb-redesign .cb-password-visibility:hover{background:#d8e3ec}
+.cb-redesign .cb-password-visibility:focus-visible{outline:3px solid var(--amber)}
+.cb-redesign .cb-account-password-heading{margin-bottom:23px}
+.cb-redesign .cb-account-password-heading h1{font-size:clamp(29px,3vw,43px);margin:8px 0 5px}
+.cb-redesign .cb-inline-back{display:inline-flex;align-items:center;font-size:12px;color:var(--nav1);font-weight:850;text-decoration:none;margin:0 0 20px}
+.cb-redesign .cb-inline-back:hover{text-decoration:underline}
+.cb-redesign .cb-account-password-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(245px,.8fr);gap:22px;align-items:stretch;max-width:1050px}
+.cb-redesign .cb-account-password-card{padding:clamp(22px,3vw,40px);margin:0}
+.cb-redesign .cb-account-password-card h2{margin:2px 0 22px;font-size:clamp(22px,2.4vw,31px)}
+.cb-redesign .cb-account-password-card .form-group{margin-bottom:19px}
+.cb-redesign .cb-account-password-card .form-group label{display:block;margin-bottom:8px}
+.cb-redesign .cb-account-password-card .form-group input{min-height:50px}
+.cb-redesign .cb-field-error{display:block;color:var(--coral);font-size:12px;line-height:1.45;margin-top:6px}
+.cb-redesign .cb-field-error:empty{display:none}
+.cb-redesign .cb-password-meter{height:6px;width:100%;background:#e9e9e5;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.cb-redesign .cb-password-meter span{height:100%;width:0;display:block;border-radius:inherit;transition:width .2s,background .2s}
+.cb-redesign .cb-password-meter span[data-level=strong]{background:#2d7857}
+.cb-redesign .cb-password-meter span[data-level=medium]{background:#b7791f}
+.cb-redesign .cb-password-meter span[data-level=weak]{background:#b2402b}
+.cb-redesign .cb-strength-hint{display:block;font-size:11px;line-height:1.65;color:var(--muted)}
+.cb-redesign .cb-password-save{width:100%;min-height:52px;margin-top:4px;font-size:14px}
+.cb-redesign .cb-account-password-aside{position:relative;overflow:hidden;padding:clamp(24px,3vw,37px);border-radius:23px;background:linear-gradient(153deg,var(--nav1),var(--nav2));color:#e9eff4;box-shadow:var(--shadow)}
+.cb-redesign .cb-account-password-aside:after{content:"";position:absolute;pointer-events:none;right:-78px;top:-102px;width:270px;height:270px;border-radius:50%;border:1px solid rgba(255,255,255,.10)}
+.cb-redesign .cb-account-password-aside .cb-section-eyebrow{color:#edba6c}
+.cb-redesign .cb-account-password-aside h2{color:#fff;line-height:1.25;font-size:clamp(26px,2.6vw,37px);margin:13px 0 18px}
+.cb-redesign .cb-account-password-aside p{line-height:1.85;font-size:12px;color:#c4d3df;margin-bottom:26px}
+.cb-redesign .cb-security-emblem{display:grid;place-items:center;width:62px;height:62px;border-radius:21px;font-size:35px;background:rgba(233,162,59,.18);color:var(--amber);margin-bottom:28px}
+.cb-redesign .cb-security-tip{padding:12px 0;border-top:1px solid rgba(255,255,255,.16);font-size:12px;color:#edf3f7;font-weight:650}
+.cb-redesign .cb-availability-heading{margin-bottom:20px}
+.cb-redesign .cb-availability-heading h1{margin:7px 0;font-size:clamp(30px,3vw,43px)}
+.cb-redesign .cb-availability-editor{padding:clamp(20px,2.6vw,29px)}
+.cb-redesign.cb-role-instructor .cb-availability-editor .cb-availability-form{background:#f5f7f7;border:1px solid #dce8e6;display:flex;flex-wrap:wrap;align-items:flex-end;padding:19px;border-radius:15px;gap:13px}
+.cb-redesign.cb-role-instructor .cb-availability-editor .cb-availability-form label{color:var(--ink);margin-bottom:7px}
+.cb-redesign.cb-role-instructor .cb-availability-editor .cb-availability-form .btn{white-space:nowrap;min-height:48px;background:var(--nav1);color:white}
+.cb-redesign .cb-availability-hint{font-size:12px;color:var(--muted);margin:12px 0 0}
+.cb-redesign .cb-availability-list{padding:clamp(20px,2.6vw,29px)}
+.cb-redesign .cb-availability-table-scroll{width:100%;overflow-x:auto}
+.cb-redesign .cb-availability-table{width:100%;min-width:570px}
+.cb-redesign .cb-availability-table td,.cb-redesign .cb-availability-table th{vertical-align:middle;padding:13px 12px}
+.cb-redesign .cb-slot-edit{min-height:35px;padding:7px 15px;font-size:12px}
+.cb-redesign .cb-uneditable-slot{font-size:12px;color:var(--muted)}
+@media(max-width:850px){.cb-redesign .cb-account-password-layout{grid-template-columns:1fr}.cb-redesign .cb-account-password-aside{padding:25px}.cb-redesign .cb-availability-editor .cb-availability-field{flex:1 1 185px}}
+@media(max-width:580px){.cb-redesign .cb-card-title-row{align-items:flex-start;flex-wrap:wrap}.cb-redesign .cb-availability-editor .cb-availability-field{flex:1 1 100%}.cb-redesign .cb-availability-editor .cb-availability-form .btn{width:100%}}
+
+
+/* ================================================================
+   ConsultBook motion layer — optional, visual only.
+   Short transitions reinforce navigation, progress and focus.
+   No continuous movement, no external animation libraries, and
+   no changes to validation, AJAX, submissions or session timers.
+   Remove this block to restore the previous appearance.
+   ================================================================ */
+@keyframes cb-motion-enter {
+  from { opacity: 0; transform: translateY(11px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes cb-motion-soft-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes cb-motion-step-enter {
+  from { opacity: 0; transform: translateX(9px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes cb-motion-feedback-enter {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes cb-motion-modal-enter {
+  from { opacity: 0; transform: translateY(9px) scale(.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrances stay brief: content is usable immediately. */
+  .cb-redesign.cb-page-login .cb-login-card,
+  .cb-redesign.cb-page-register .cb-register-card,
+  .cb-redesign.cb-page-recovery .form-container,
+  .cb-redesign.cb-page-otp .form-container,
+  .cb-redesign.cb-page-registration-verification .form-container {
+    animation: cb-motion-enter 430ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .cb-redesign.cb-page-login .cb-login-rail-content,
+  .cb-redesign.cb-page-register .cb-register-rail .cb-brandline {
+    animation: cb-motion-soft-enter 420ms ease-out both;
+  }
+  .cb-redesign.cb-protected .dashboard-main {
+    animation: cb-motion-soft-enter 340ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  /* The form state changes only when Continue or Back succeeds. */
+  .cb-redesign.cb-page-register.cb-wizard-enabled .cb-register-panel.is-active {
+    animation: cb-motion-step-enter 250ms cubic-bezier(.2, .8, .2, 1) both;
+  }
+  .cb-redesign.cb-page-register .cb-wizard-progress span {
+    transition: width 330ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .cb-redesign.cb-page-register .cb-register-step-num {
+    transition: background-color 180ms ease, border-color 180ms ease,
+                color 180ms ease;
+  }
+
+  /* Buttons and navigation: a restrained response to interaction. */
+  .cb-redesign .cb-nav-item,
+  .cb-redesign .cb-side-logout {
+    transition: background-color 170ms ease, color 170ms ease,
+                box-shadow 170ms ease, transform 170ms ease;
+  }
+  .cb-redesign .cb-nav-item:hover:not([aria-current='page']) {
+    transform: translateX(3px);
+  }
+  .cb-redesign .btn:not(:disabled),
+  .cb-redesign .primary-button:not(:disabled),
+  .cb-redesign .cb-cta,
+  .cb-redesign.cb-page-login .cb-login-submit:not(:disabled),
+  .cb-redesign.cb-page-register .cb-wizard-next:not(:disabled),
+  .cb-redesign.cb-page-register .cb-wizard-back:not(:disabled),
+  .cb-redesign.cb-page-register .cb-wizard-submit:not(:disabled) {
+    transition: transform 160ms ease, box-shadow 160ms ease,
+                background-color 160ms ease, border-color 160ms ease;
+  }
+  .cb-redesign .btn:not(:disabled):active,
+  .cb-redesign .primary-button:not(:disabled):active,
+  .cb-redesign .cb-cta:active,
+  .cb-redesign.cb-page-login .cb-login-submit:not(:disabled):active,
+  .cb-redesign.cb-page-register .cb-wizard-next:not(:disabled):active,
+  .cb-redesign.cb-page-register .cb-wizard-back:not(:disabled):active,
+  .cb-redesign.cb-page-register .cb-wizard-submit:not(:disabled):active {
+    transform: translateY(0) scale(.985);
+  }
+
+  /* Only functional controls react, not decorative cards or labels. */
+  .cb-redesign .form-group input:not([type='checkbox']):not([type='radio']),
+  .cb-redesign .form-group select,
+  .cb-redesign .form-group textarea,
+  .cb-redesign .cb-availability-form input,
+  .cb-redesign .cb-book-consultation-form input {
+    transition: border-color 170ms ease, box-shadow 170ms ease,
+                background-color 170ms ease;
+  }
+  .cb-redesign .cb-slot-card,
+  .cb-redesign .cb-dashboard-grid .card {
+    transition: border-color 190ms ease, box-shadow 190ms ease;
+  }
+  .cb-redesign .cb-slot-card:focus-within,
+  .cb-redesign .cb-dashboard-grid .card:focus-within {
+    border-color: #d7b787;
+    box-shadow: 0 16px 32px -25px rgba(20, 40, 60, .45);
+  }
+
+  /* Feedback and expiry warnings appear without shaking or flashing. */
+  .cb-redesign .cb-login-feedback,
+  .cb-redesign .cb-register-feedback,
+  .cb-redesign .form-feedback:not([hidden]) {
+    animation: cb-motion-feedback-enter 250ms ease-out both;
+  }
+  .cb-redesign .cb-idle-overlay:not([hidden]) .cb-idle-dialog {
+    animation: cb-motion-modal-enter 240ms ease-out both;
+  }
+}
+
+/* Accessibility: honor the user's operating-system motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  .cb-redesign *, .cb-redesign *::before, .cb-redesign *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

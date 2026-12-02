@@ -5,13 +5,9 @@
         id="cb-idle-warning"
         class="cb-idle-overlay"
         hidden
-        data-remaining-seconds="<?= (int) max(
-            0,
-            ($_SESSION['last_activity'] ?? time())
-            + CB_IDLE_TIMEOUT_SECONDS
-            - time()
-        ) ?>"
-        data-warning-seconds="<?= (int) CB_IDLE_WARNING_SECONDS ?>"
+        data-remaining-seconds="<?= (int) cbSessionRemainingSeconds($_SESSION, time()) ?>"
+        data-warning-seconds="<?= (int) (CB_SESSION_DEMO_MODE ? CB_DEMO_WARNING_SECONDS : CB_IDLE_WARNING_SECONDS) ?>"
+        data-demo-mode="<?= CB_SESSION_DEMO_MODE ? '1' : '0' ?>"
         data-csrf="<?= htmlspecialchars(
             generateCSRF(),
             ENT_QUOTES,
@@ -32,13 +28,17 @@
             </h2>
 
             <p id="cb-idle-description">
-                For your security, ConsultBook will sign you
-                out after six minutes without activity.
+                <?php if (CB_SESSION_DEMO_MODE): ?>
+                    Demo mode: Activity does not extend your 10-second session. Select Stay signed in to renew it.
+                <?php else: ?>
+                    For your security, ConsultBook will sign you
+                    out after fifteen minutes without activity.
+                <?php endif; ?>
             </p>
 
             <p class="cb-idle-countdown">
                 Time remaining:
-                <strong id="cb-idle-countdown">1:00</strong>
+                <strong id="cb-idle-countdown"><?= CB_SESSION_DEMO_MODE ? '0:05' : '1:00' ?></strong>
             </p>
 
             <div class="cb-idle-actions">
@@ -73,7 +73,8 @@
     </div><!-- cb-main-area -->
   </div><!-- cb-app -->
 
-    <script src="js/idle_timeout.js" defer></script>
+    <!-- Version by file modification time so the browser always gets the current timer. -->
+    <script src="js/idle_timeout.js?v=<?= (int) filemtime(__DIR__ . '/js/idle_timeout.js') ?>" defer></script>
 
 </body>
 </html>
