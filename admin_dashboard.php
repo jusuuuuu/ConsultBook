@@ -96,8 +96,8 @@ logActivity(
   <section class="cb-panel">
     <h2>Recent Events — Latest 50</h2>
     <form id="cb-monitor-filters" class="cb-monitor-filters">
-      <label>From date<input name="date_from" type="date"></label>
-      <label>To date<input name="date_to" type="date"></label>
+      <label>From date<input name="date_from" type="date" placeholder="Choose start date"></label>
+      <label>To date<input name="date_to" type="date" placeholder="Choose end date"></label>
       <label>Event type<input name="event_type" type="text" maxlength="50" placeholder="e.g. LOGIN_FAILED"></label>
       <label>Username<input name="username" type="text" maxlength="100" placeholder="Search username"></label>
       <label>IP address<input name="ip" type="text" maxlength="45" placeholder="Exact IP"></label>

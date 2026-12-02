@@ -15,9 +15,7 @@ header('X-Content-Type-Options: nosniff');
 
 $loggedIn = !empty($_SESSION['user_id']);
 $isAdmin = (string)($_SESSION['is_admin'] ?? '0') === '1';
-$lastActivity = (int)($_SESSION['last_activity'] ?? 0);
-$sessionValid = $lastActivity > 0
-    && (time() - $lastActivity) <= CB_IDLE_TIMEOUT_SECONDS;
+$sessionValid = cbSessionRemainingSeconds($_SESSION, time()) > 0;
 
 if (!$loggedIn || !$isAdmin || !$sessionValid) {
     http_response_code(403);
