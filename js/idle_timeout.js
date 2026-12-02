@@ -17,7 +17,10 @@
         'cb-idle-error'
     );
 
+    if (!countdown || !errorBox) return;
+
     const token = overlay.dataset.csrf;
+    const demoMode = overlay.dataset.demoMode === '1';
 
     const warningSeconds =
         Number(overlay.dataset.warningSeconds) || 60;
@@ -34,6 +37,7 @@
     let statusPending = false;
     let leaving = false;
     let previouslyFocused = null;
+    let renewalVersion = 0;
 
     // ====================================
     // LOGOUT AFTER TIMEOUT
@@ -75,7 +79,8 @@
 
             overlay.hidden = false;
 
-            stayButton.focus();
+            const focusTarget = stayButton || overlay.querySelector('.cb-idle-actions a');
+            if (focusTarget) focusTarget.focus();
         }
 
         countdown.textContent = displaySeconds(seconds);
@@ -106,6 +111,7 @@
 
         statusPending = true;
         lastStatusCheck = Date.now();
+        const requestVersion = renewalVersion;
 
         try {
             const response = await fetch(
@@ -141,9 +147,17 @@
                 );
             }
 
-            deadline =
+            // Ignore a status response started before an explicit renewal.
+            if (demoMode && requestVersion !== renewalVersion) return;
+
+            const confirmedDeadline =
                 Date.now() +
                 Number(data.seconds_remaining) * 1000;
+
+            // A demo check may shorten, but must never extend, the clock.
+            deadline = demoMode
+                ? Math.min(deadline, confirmedDeadline)
+                : confirmedDeadline;
 
             updateDisplay();
 
@@ -164,7 +178,7 @@
     // ====================================
 
     async function registerActivity(force = false) {
-        if (leaving || touchPending) return;
+        if (leaving || touchPending || (demoMode && !force)) return;
 
         const now = Date.now();
 
@@ -194,7 +208,8 @@
                     },
 
                     body: new URLSearchParams({
-                        csrf_token: token
+                        csrf_token: token,
+                        ...(demoMode ? { renew_demo: '1' } : {})
                     }).toString()
                 }
             );
@@ -224,6 +239,7 @@
             }
 
             // Renew only after the server confirms it.
+            if (demoMode) renewalVersion++;
             deadline =
                 Date.now() +
                 Number(data.seconds_remaining) * 1000;
@@ -254,7 +270,11 @@
         const remaining = remainingSeconds();
 
         if (remaining === 0) {
-            getSessionStatus();
+            if (demoMode) {
+                signOutForTimeout();
+            } else {
+                getSessionStatus();
+            }
             return;
         }
 
@@ -265,6 +285,7 @@
             // Confirm whether another browser tab
             // has kept the same session active.
             if (
+                !demoMode &&
                 !statusPending &&
                 Date.now() - lastStatusCheck >= 30000
             ) {
@@ -275,6 +296,11 @@
             hideWarning();
         }
     }
+
+    // Start the timer before wiring optional controls. Even if a future UI
+    // change removes a button, the demo warning/logout still keep running.
+    updateDisplay();
+    window.setInterval(updateDisplay, demoMode ? 200 : 1000);
 
     // ====================================
     // USER INTERACTION LISTENERS
@@ -292,36 +318,22 @@
         registerActivity();
     }
 
-    document.addEventListener(
-        'pointerdown',
-        onRealActivity,
-        { passive: true }
-    );
-
-    document.addEventListener(
-        'keydown',
-        onRealActivity
-    );
-
-    document.addEventListener(
-        'scroll',
-        onRealActivity,
-        {
+    if (!demoMode) {
+        document.addEventListener('pointerdown', onRealActivity, { passive: true });
+        document.addEventListener('keydown', onRealActivity);
+        document.addEventListener('scroll', onRealActivity, {
             passive: true,
             capture: true
-        }
-    );
+        });
+        document.addEventListener('touchstart', onRealActivity, { passive: true });
 
-    document.addEventListener(
-        'touchstart',
-        onRealActivity,
-        { passive: true }
-    );
+    }
 
-    // Explicitly stay signed in
-    stayButton.addEventListener('click', () => {
-        registerActivity(true);
-    });
+    // An explicit button click renews the clock in either mode.
+    // In demo mode, ordinary clicks, typing, and navigation never do.
+    if (stayButton) {
+        stayButton.addEventListener('click', () => registerActivity(true));
+    }
 
     // Recheck when returning to a background tab
     document.addEventListener(
@@ -338,8 +350,5 @@
         () => getSessionStatus()
     );
 
-    updateDisplay();
-
-    window.setInterval(updateDisplay, 1000);
 
 })();

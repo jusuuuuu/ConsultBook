@@ -27,18 +27,20 @@ if (!isset($_SESSION['user_id'])) {
 // 2. SERVER-SIDE IDLE TIMEOUT
 // =========================================
 
-$timeout_duration = CB_IDLE_TIMEOUT_SECONDS;
-$warning_time = CB_IDLE_WARNING_SECONDS;
-
 $current_time = time();
-$last_activity = $_SESSION['last_activity'] ?? null;
 
-// Reject missing, invalid, or expired timestamps
-$session_expired = (
-    !is_int($last_activity) ||
-    $last_activity > $current_time ||
-    ($current_time - $last_activity) >= $timeout_duration
-);
+if (CB_SESSION_DEMO_MODE) {
+    // Start the fixed demo clock on the first authenticated workspace page.
+    // Do not restart it on page loads or user activity.
+    if (!isset($_SESSION['cb_demo_started_at'])) {
+        $_SESSION['cb_demo_started_at'] = $current_time;
+    }
+} else {
+    // Clean up a previous demo clock when normal mode is restored.
+    unset($_SESSION['cb_demo_started_at']);
+}
+
+$session_expired = cbSessionRemainingSeconds($_SESSION, $current_time) === 0;
 
 if ($session_expired) {
 
@@ -86,9 +88,10 @@ $is_admin = ((string)$is_admin === '1');
 // 4. UPDATE SESSION ACTIVITY
 // =========================================
 
-// A successful protected-page request renews
-// the server-side inactivity timeout.
-$_SESSION['last_activity'] = $current_time;
+// Normal mode renews on activity. Demo mode is deliberately non-renewable.
+if (!CB_SESSION_DEMO_MODE) {
+    $_SESSION['last_activity'] = $current_time;
+}
 
 // =========================================
 // 5. DATABASE AND SHARED FUNCTIONS
@@ -108,7 +111,7 @@ $conn = getDB();
   <title>ConsultBook</title>
   <link rel="stylesheet" href="css/style.css?v=idle-modal-2">
   <link rel="stylesheet" href="css/classic_footer.css?v=1">
-  <link rel="stylesheet" href="css/redesign.css?v=2">
+  <link rel="stylesheet" href="css/redesign.css?v=3">
 </head>
 <?php
 $cbSidebarRole = $is_admin ? 'admin' : $current_role;
@@ -138,7 +141,7 @@ $cbLinks[] = ['profile.php', '♙', 'My Profile'];
         <p class="cb-sidebar-title"><?= htmlspecialchars(ucfirst($cbSidebarRole), ENT_QUOTES, 'UTF-8') ?> workspace</p>
         <div class="cb-sidebar-links">
           <?php foreach ($cbLinks as $cbLink): ?>
-            <a class="cb-nav-item" href="<?= htmlspecialchars($cbLink[0], ENT_QUOTES, 'UTF-8') ?>" <?= $cbPage === $cbLink[0] ? 'aria-current="page"' : '' ?>>
+            <a class="cb-nav-item" href="<?= htmlspecialchars($cbLink[0], ENT_QUOTES, 'UTF-8') ?>" <?= ($cbPage === $cbLink[0] || ($cbPage === 'account_password.php' && $cbLink[0] === 'profile.php')) ? 'aria-current="page"' : '' ?>>
               <span aria-hidden="true"><?= htmlspecialchars($cbLink[1], ENT_QUOTES, 'UTF-8') ?></span>
               <span><?= htmlspecialchars($cbLink[2], ENT_QUOTES, 'UTF-8') ?></span>
             </a>

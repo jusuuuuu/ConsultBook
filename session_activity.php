@@ -27,8 +27,6 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 $now = time();
 
-$lastActivity = $_SESSION['last_activity'] ?? null;
-
 $userId = filter_var(
     $_SESSION['user_id'] ?? null,
     FILTER_VALIDATE_INT
@@ -45,9 +43,7 @@ $validSession = (
     trim($_SESSION['username']) !== '' &&
     in_array($role, ['student', 'instructor'], true) &&
     in_array($admin, ['0', '1'], true) &&
-    is_int($lastActivity) &&
-    $lastActivity <= $now &&
-    ($now - $lastActivity) < CB_IDLE_TIMEOUT_SECONDS
+    cbSessionRemainingSeconds($_SESSION, $now) > 0
 );
 
 // Reject expired or invalid sessions
@@ -94,16 +90,20 @@ if ($method === 'POST') {
         ]);
     }
 
-    $_SESSION['last_activity'] = $now;
-    $lastActivity = $now;
+    // In demo mode, only an explicit, CSRF-verified Stay Signed In
+    // request can restart the ten-second clock. Routine activity cannot.
+    if (CB_SESSION_DEMO_MODE) {
+        if (($_POST['renew_demo'] ?? '') === '1') {
+            $_SESSION['cb_demo_started_at'] = $now;
+        }
+    } else {
+        $_SESSION['last_activity'] = $now;
+    }
 }
 
 // GET only checks status.
 // It never extends the session.
 respond(200, [
     'ok' => true,
-    'seconds_remaining' => max(
-        0,
-        CB_IDLE_TIMEOUT_SECONDS - ($now - $lastActivity)
-    )
+    'seconds_remaining' => cbSessionRemainingSeconds($_SESSION, $now)
 ]);
