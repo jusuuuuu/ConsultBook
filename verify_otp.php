@@ -582,7 +582,7 @@ if (
                                 autocomplete="one-time-code"
                                 required
                                 class="cb-otp-code"
-                            >
+                             placeholder="Enter the 6-digit code">
                         </div>
 
                         <button

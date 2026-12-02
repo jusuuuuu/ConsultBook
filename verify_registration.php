@@ -718,7 +718,7 @@ $csrf = generateCSRF();
                             inputmode="numeric"
                             autocomplete="one-time-code"
                             required
-                            class="cb-registration-verify-code"                        >
+                            class="cb-registration-verify-code"                         placeholder="Enter the 6-digit code">
 
                     </div>
 
