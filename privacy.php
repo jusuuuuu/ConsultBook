@@ -72,9 +72,8 @@
                 first and family names, optional middle name
                 and name extension, birthdate and calculated
                 age, department, account role, email address,
-                username, contact number, preferred consultation
-                mode, and any optional default consultation
-                reason. We record when you consent to this notice.
+                username, contact number, and preferred consultation
+                mode. We record when you consent to this notice.
             </p>
 
             <p>
