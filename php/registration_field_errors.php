@@ -8,9 +8,11 @@
 if (!function_exists('cbRegistrationErrorField')) {
     function cbRegistrationErrorField(string $message): ?string
     {
-        // New seeded-question validation messages (Step 2B.8C).
         if (preg_match('/^Answer ([1-3])\b/i', $message, $matches)) {
             return 'q' . $matches[1] . '_ans';
+        }
+        if (preg_match('/^Question ([1-3])\b/i', $message, $matches)) {
+            return 'q' . $matches[1] . '_id';
         }
 
         // These must be checked before broader "Name" or "Password" matches.
@@ -34,7 +36,6 @@ if (!function_exists('cbRegistrationErrorField')) {
             'department'  => '/\bdepartment\b/i',
             'contact'     => '/\bcontact(?: number)?\b/i',
             'mode'        => '/\bconsultation mode\b/i',
-            'reason'      => '/\bconsultation reason\b/i',
             'email'       => '/\bemail\b/i',
             'username'    => '/\busername\b/i',
             'password'    => '/\bpassword\b/i',

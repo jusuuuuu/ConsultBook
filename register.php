@@ -14,6 +14,18 @@ $success = '';
 $passwordError = '';
 $repasswordError = '';
 
+// Handout Section 5 question bank (shared by form and POST validation).
+$questions = [
+    1 => "What was the name of your first pet?",
+    2 => "Who was your best friend in elementary school?",
+    3 => "Who was your favorite teacher in high school?",
+    4 => "What is your mother's maiden first name?",
+    5 => "What street did you live on in Grade 1?",
+    6 => "What was the first song you learned by heart?",
+    7 => "What was the name of your elementary school?",
+    8 => "What dish did you cook for the first time?"
+];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // Protection 3: CSRF Check
@@ -72,19 +84,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // System fields
     $department = $_POST['department'] ?? '';
     $contact = trim($_POST['contact'] ?? '');
-    $reason = trim($_POST['reason'] ?? '');
     $mode = $_POST['mode'] ?? '';
     
-    // =========================================
-    // SECURITY QUESTIONS - PERSONALIZED SEED
-    // =========================================
-
-    // Question IDs are assigned by the server.
-    // Users cannot substitute other questions.
-
-    $q1_id = CB_AUTH_QUESTION_A; // Q5
-    $q2_id = CB_AUTH_QUESTION_B; // Q8
-    $q3_id = CB_AUTH_QUESTION_C; // Q2
+    // The user chooses three different questions from the approved bank.
+    $q1_id = filter_var($_POST['q1_id'] ?? null, FILTER_VALIDATE_INT);
+    $q2_id = filter_var($_POST['q2_id'] ?? null, FILTER_VALIDATE_INT);
+    $q3_id = filter_var($_POST['q3_id'] ?? null, FILTER_VALIDATE_INT);
 
     // Collect answers from registration form.
 
@@ -267,16 +272,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Please select a valid consultation mode.";
     }
 
-    // 4. Default Consultation Reason
-    // Optional, but limited to 100 characters when provided.
-    if ($reason !== '' && strlen($reason) > 100) {
-        $errors[] = "Default consultation reason must be 100 characters or fewer.";
+
+    // =========================================
+    // 9. SECURITY QUESTION AND ANSWER VALIDATION
+    // =========================================
+
+    $selectedQuestionIds = [$q1_id, $q2_id, $q3_id];
+    $allQuestionsValid = true;
+    foreach ($selectedQuestionIds as $index => $questionId) {
+        if ($questionId === false || !isset($questions[$questionId])) {
+            $errors[] = 'Question ' . ($index + 1)
+                . ' must be selected from the question bank.';
+            $allQuestionsValid = false;
+        }
     }
-
-
-    // =========================================
-    // 9. SECURITY ANSWER VALIDATION
-    // =========================================
+    if ($allQuestionsValid && count(array_unique($selectedQuestionIds)) !== 3) {
+        $errors[] = 'Please choose three different security questions.';
+    }
 
     // Rules:
     // - Required for all three questions
@@ -414,19 +426,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $insert = $conn->prepare("INSERT INTO users
                 (student_id, first_name, middle_name, last_name, name_ext, birthdate, age,
                 email, username, password_hash, department, preferred_consultation_mode,
-                contact_number, consultation_reason,
+                contact_number,
                 q1_id, q1_answer, q2_id, q2_answer, q3_id, q3_answer, consent_timestamp)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
             if (!$insert) {
                 throw new RuntimeException($conn->error);
             }
 
             $insert->bind_param(
-                "ssssssisssssssisisiss",
+                "ssssssissssssisisiss",
                 $student_id, $fname, $mname, $lname, $ext, $bday, $age,
                 $email, $username, $hashed_pass, $department, $mode,
-                $encrypted_contact, $reason,
+                $encrypted_contact,
                 $q1_id, $hash_q1, $q2_id, $hash_q2, $q3_id, $hash_q3,
                 $consent_time
             );
@@ -551,17 +563,6 @@ foreach ($errors as $errorMessage) {
 // Fetch CSRF token
 $csrf = generateCSRF();
 
-// Question Bank (From Handout Section 05)
-$questions = [
-    1 => "What was the name of your first pet?",
-    2 => "Who was your best friend in elementary school?",
-    3 => "Who was your favorite teacher in high school?",
-    4 => "What is your mother's maiden first name?",
-    5 => "What street did you live on in Grade 1?",
-    6 => "What was the first song you learned by heart?",
-    7 => "What was the name of your elementary school?",
-    8 => "What dish did you cook for the first time?"
-];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -570,9 +571,9 @@ $questions = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | ConsultBook</title>
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/registration_layout.css?v=4">
     <link rel="stylesheet" href="css/classic_footer.css?v=1">
-    <link rel="stylesheet" href="css/redesign.css?v=2">
+    <link rel="stylesheet" href="css/redesign.css?v=3">
+    <link rel="stylesheet" href="css/registration_layout.css?v=6">
 </head>
 <body class="cb-redesign cb-public cb-page-register">
     <?php require_once __DIR__ . '/php/public_layout.php'; ?>
@@ -582,15 +583,19 @@ $questions = [
       <div class="cb-brandline"><span class="cb-brand-mark" aria-hidden="true">CB</span>
         <div><strong>ConsultBook</strong><small>Student Consultation Booking System</small></div></div>
       <div>
-        <p class="cb-sidebar-title">Create your account</p>
-        <div class="cb-register-steps">
-          <div class="cb-register-step"><span class="cb-register-step-num">1</span>Personal information</div>
-          <div class="cb-register-step"><span class="cb-register-step-num">2</span>System information</div>
-          <div class="cb-register-step"><span class="cb-register-step-num">3</span>Account credentials</div>
-          <div class="cb-register-step"><span class="cb-register-step-num">4</span>Security questions</div>
-          <div class="cb-register-step"><span class="cb-register-step-num">5</span>Verification</div>
+        <span class="cb-rail-kicker">A BETTER WAY TO CONNECT</span>
+        <h1 class="cb-rail-title">Your next great conversation starts here.</h1>
+        <p class="cb-rail-description">Five simple steps to make every consultation easier to plan.</p>
+        <p class="cb-sidebar-title">YOUR REGISTRATION JOURNEY</p>
+        <div class="cb-register-steps" aria-label="Registration progress">
+          <div class="cb-register-step" data-step-indicator="true"><span class="cb-register-step-num">1</span>Personal information</div>
+          <div class="cb-register-step" data-step-indicator="true"><span class="cb-register-step-num">2</span>System information</div>
+          <div class="cb-register-step" data-step-indicator="true"><span class="cb-register-step-num">3</span>Account credentials</div>
+          <div class="cb-register-step" data-step-indicator="true"><span class="cb-register-step-num">4</span>Security questions</div>
+          <div class="cb-register-step" data-step-indicator="true"><span class="cb-register-step-num">5</span>Verification</div>
         </div>
       </div>
+      <div class="cb-rail-assurance"><span class="cb-rail-sparkle" aria-hidden="true">✦</span><strong>Made for simpler consultations</strong><small>Secure signup. Easy scheduling. More time for meaningful discussions.</small></div>
       <p class="cb-register-rail-bottom">Already registered? <a href="login.php">Log in to ConsultBook</a>.</p>
     </aside>
 
@@ -599,10 +604,14 @@ $questions = [
         <section class="form-section cb-register-form-section">
             <div class="form-container wide cb-register-card">
                 
-                <div class="form-header">
-                    <span class="cb-auth-eyebrow">New account</span>
-          <h2>Create your ConsultBook account</h2>
-                    <p>Please fill out all required fields accurately.</p>
+                <div class="form-header cb-wizard-header">
+                    <div class="cb-wizard-overline">
+                        <span class="cb-auth-eyebrow">CREATE YOUR ACCOUNT</span>
+                        <span class="cb-wizard-counter" id="cb-wizard-counter">STEP 01 / 05</span>
+                    </div>
+                    <h2 id="cb-wizard-title">Let's get to know you</h2>
+                    <p id="cb-wizard-description">Start with a few personal details so we can set up your account.</p>
+                    <div class="cb-wizard-progress" role="progressbar" aria-label="Registration progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="cb-wizard-progress"><span id="cb-wizard-progress-fill"></span></div>
                 </div>
 
                 <?php if (!empty($cbGeneralErrors)): ?>
@@ -631,9 +640,8 @@ $questions = [
                         <input type="text" name="website" tabindex="-1" autocomplete="off">
                     </div>
 
-                    <h3 class="cb-register-heading-first">
-                        1. Personal Information
-                    </h3>                           
+                    <section class="cb-register-panel is-active" data-step="0" aria-labelledby="cb-register-personal-title">
+                    <h3 id="cb-register-personal-title" class="cb-wizard-visually-hidden">Personal Information</h3>                           
                     <div class="form-row">
 
                         <!-- ID Number -->
@@ -670,7 +678,7 @@ $questions = [
                                     ENT_QUOTES,
                                     'UTF-8'
                                 ) ?>"
-                            >
+                             placeholder="Choose your birthdate">
 
                             <?php cbRegistrationShowFieldError($cbFieldErrors, 'birthdate'); ?>
                         </div>
@@ -701,17 +709,17 @@ $questions = [
                     <div class="form-row">
                         <div class="form-group">
                             <label>First Name<span class="cb-required" aria-hidden="true">*</span></label>
-                            <input type="text" name="first_name" id="first_name" required value="<?= htmlspecialchars($_POST['first_name'] ?? '') ?>">
+                            <input type="text" name="first_name" id="first_name" maxlength="<?= CB_NAME_MAX_LENGTH ?>" required value="<?= htmlspecialchars($_POST['first_name'] ?? '') ?>" placeholder="Enter your first name">
                             <?php cbRegistrationShowFieldError($cbFieldErrors, 'first_name'); ?>
                         </div>
                         <div class="form-group">
                             <label>Middle Name <span class="cb-register-optional">(Optional)</span></label>
-                            <input type="text" name="middle_name" value="<?= htmlspecialchars($_POST['middle_name'] ?? '') ?>">
+                            <input type="text" name="middle_name" maxlength="<?= CB_NAME_MAX_LENGTH ?>" value="<?= htmlspecialchars($_POST['middle_name'] ?? '') ?>" placeholder="Enter your middle name (optional)">
                             <?php cbRegistrationShowFieldError($cbFieldErrors, 'middle_name'); ?>
                         </div>
                         <div class="form-group">
                             <label>Family Name<span class="cb-required" aria-hidden="true">*</span></label>
-                            <input type="text" name="last_name" id="last_name" required value="<?= htmlspecialchars($_POST['last_name'] ?? '') ?>">
+                            <input type="text" name="last_name" id="last_name" maxlength="<?= CB_NAME_MAX_LENGTH ?>" required value="<?= htmlspecialchars($_POST['last_name'] ?? '') ?>" placeholder="Enter your family name">
                             <?php cbRegistrationShowFieldError($cbFieldErrors, 'last_name'); ?>
                         </div> 
                         <div class="form-group">
@@ -780,13 +788,15 @@ $questions = [
                         </div>
                     </div>
 
-                    <h3 class="cb-register-heading">2. System Information</h3>
+                    </section>
+                    <section class="cb-register-panel" data-step="1" aria-labelledby="cb-register-panel-title-1">
+                    <h3 id="cb-register-panel-title-1" class="cb-wizard-visually-hidden">2. System Information</h3>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Department<span class="cb-required" aria-hidden="true">*</span></label>
                             <select name="department" required>
-                                <option value="">Select...</option>
+                                <option value="">Select your department</option>
                                 <option value="CBA" <?= (($_POST['department'] ?? '') === 'CBA') ? 'selected' : '' ?>>
                                     College of Business and Accountancy
                                 </option>
@@ -813,31 +823,24 @@ $questions = [
                         <div class="form-group">
                             <label>Preferred Consultation Mode<span class="cb-required" aria-hidden="true">*</span></label>
                             <select name="mode" required>
-                                <option value="Face-to-Face">Face-to-Face</option>
-                                <option value="Online">Online</option>
+                                <option value="">Select your consultation mode</option>
+                                <option value="Face-to-Face" <?= (($_POST['mode'] ?? '') === 'Face-to-Face') ? 'selected' : '' ?>>Face-to-Face</option>
+                                <option value="Online" <?= (($_POST['mode'] ?? '') === 'Online') ? 'selected' : '' ?>>Online</option>
                             </select>
                             <?php cbRegistrationShowFieldError($cbFieldErrors, 'mode'); ?>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>Default Consultation Reason <span class="cb-register-optional">(Optional)</span></label>
-                        <input
-                            type="text"
-                            name="reason"
-                            maxlength="100"
-                            placeholder="e.g. Project consultation"
-                            value="<?= htmlspecialchars($_POST['reason'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                        >
-                        <?php cbRegistrationShowFieldError($cbFieldErrors, 'reason'); ?>
-                    </div>
 
-                    <h3 class="cb-register-heading">3. Account Credentials</h3>
+
+                    </section>
+                    <section class="cb-register-panel" data-step="2" aria-labelledby="cb-register-panel-title-2">
+                    <h3 id="cb-register-panel-title-2" class="cb-wizard-visually-hidden">3. Account Credentials</h3>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Email Address<span class="cb-required" aria-hidden="true">*</span></label>
-                            <input type="email" name="email" id="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+                            <input type="email" name="email" id="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" placeholder="Enter your email address">
                             <?php cbRegistrationShowFieldError($cbFieldErrors, 'email'); ?>
                         </div>
                         <div class="form-group">
@@ -858,7 +861,7 @@ $questions = [
                                     ENT_QUOTES,
                                     'UTF-8'
                                 ) ?>"
-                            >
+                             placeholder="Enter your username">
                             <?php cbRegistrationShowFieldError($cbFieldErrors, 'username'); ?>
 
                             <small
@@ -878,9 +881,10 @@ $questions = [
 
                             <label for="password">
                                 Password<span class="cb-required" aria-hidden="true">*</span>
-                                (<?= CB_PASSWORD_MIN_LENGTH ?>-<?= CB_PASSWORD_MAX_LENGTH ?> characters)
+                                (Strong only · 12-<?= CB_PASSWORD_MAX_LENGTH ?> characters)
                             </label>
 
+                            <div class="cb-password-input-wrap">
                             <input
                                 type="password"
                                 name="password"
@@ -888,10 +892,12 @@ $questions = [
                                 minlength="<?= CB_PASSWORD_MIN_LENGTH ?>"
                                 maxlength="<?= CB_PASSWORD_MAX_LENGTH ?>"
                                 autocomplete="new-password"
-                                aria-describedby="reg-strength-label reg-password-error"
+                                aria-describedby="reg-strength-label"
                                 aria-invalid="<?= $passwordError !== '' ? 'true' : 'false' ?>"
                                 required
-                            >
+                             placeholder="Enter a strong password">
+                            <button type="button" class="cb-password-visibility" data-password-toggle="password" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button>
+                            </div>
 
                             <div class="password-strength" aria-hidden="true">
                                 <div
@@ -904,20 +910,11 @@ $questions = [
                                 class="strength-text"
                                 id="reg-strength-label"
                                 role="status"
-                            >
-                                Strength: —
-                            </small>
-
-                            <small
-                                class="error-text"
-                                id="reg-password-error"
-                                role="alert"
                                 aria-live="polite"
-                            ><?= htmlspecialchars(
-                                $passwordError,
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?></small>
+                                data-server-error="<?= htmlspecialchars($passwordError, ENT_QUOTES, 'UTF-8') ?>"
+                            >
+                                <?= $passwordError !== '' ? htmlspecialchars($passwordError, ENT_QUOTES, 'UTF-8') : 'Strength: — · Use 12+ characters with uppercase, lowercase, numbers and symbols.' ?>
+                            </small>
 
                         </div>
 
@@ -928,6 +925,7 @@ $questions = [
                                 Re-enter Password<span class="cb-required" aria-hidden="true">*</span>
                             </label>
 
+                            <div class="cb-password-input-wrap">
                             <input
                                 type="password"
                                 name="repassword"
@@ -937,7 +935,9 @@ $questions = [
                                 aria-describedby="reg-repassword-error"
                                 aria-invalid="<?= $repasswordError !== '' ? 'true' : 'false' ?>"
                                 required
-                            >
+                             placeholder="Re-enter your password">
+                            <button type="button" class="cb-password-visibility" data-password-toggle="repassword" aria-controls="repassword" aria-pressed="false" aria-label="Show confirmed password">Show</button>
+                            </div>
 
                             <small
                                 class="error-text"
@@ -954,30 +954,35 @@ $questions = [
 
                     </div>
 
-                    <h3 class="cb-register-heading">4. Security Questions</h3>
+                    </section>
+                    <section class="cb-register-panel" data-step="3" aria-labelledby="cb-register-panel-title-3">
+                    <h3 id="cb-register-panel-title-3" class="cb-wizard-visually-hidden">4. Security Questions</h3>
                     <p class="cb-register-questions-hint">
                         Answers are case-insensitive and hashed.
                         Letters and spaces only.
                     </p>                    
                                    
-                    <?php foreach ([
-                        1 => CB_AUTH_QUESTION_A,
-                        2 => CB_AUTH_QUESTION_B,
-                        3 => CB_AUTH_QUESTION_C,
-                    ] as $i => $questionId): ?>
+                    <?php foreach ([1, 2, 3] as $i): ?>
                         <div class="form-row">
                             <!-- Security Question -->
                             <div class="form-group">
-                                <label>
+                                <label for="q<?= (int)$i ?>_id">
                                     Question <?= (int)$i ?><span class="cb-required">*</span>
                                 </label>
-                                <div class="cb-register-question-box">
-                                    <?= htmlspecialchars(
-                                        $questions[$questionId],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
-                                </div>
+                                <select
+                                    id="q<?= (int)$i ?>_id"
+                                    name="q<?= (int)$i ?>_id"
+                                    required
+                                >
+                                    <option value="">Choose a question</option>
+                                    <?php foreach ($questions as $questionId => $questionText): ?>
+                                        <option
+                                            value="<?= (int)$questionId ?>"
+                                            <?= (int)($_POST['q' . $i . '_id'] ?? 0) === $questionId ? 'selected' : '' ?>
+                                        ><?= htmlspecialchars($questionText, ENT_QUOTES, 'UTF-8') ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <?php cbRegistrationShowFieldError($cbFieldErrors, 'q' . $i . '_id'); ?>
                             </div>
                             <!-- Security Answer -->
                             <div class="form-group">
@@ -993,7 +998,7 @@ $questions = [
                                     pattern="[A-Za-z]+(?: [A-Za-z]+)*"
                                     autocomplete="off"
                                     required
-                                >
+                                 placeholder="Enter your answer to this question">
                                 <?php
                                 cbRegistrationShowFieldError(
                                     $cbFieldErrors,
@@ -1004,7 +1009,9 @@ $questions = [
                         </div>
                     <?php endforeach; ?>
 
-                    <h3 class="cb-register-heading">5. Verification</h3>
+                    </section>
+                    <section class="cb-register-panel" data-step="4" aria-labelledby="cb-register-panel-title-4">
+                    <h3 id="cb-register-panel-title-4" class="cb-wizard-visually-hidden">5. Verification</h3>
               
                     <div class="form-row cb-register-captcha-row">
                         <!-- CAPTCHA Image -->
@@ -1065,14 +1072,15 @@ $questions = [
                         'privacy'
                     );
                     ?>
-                    <?php
-                    cbRegistrationShowFieldError(
-                        $cbFieldErrors,
-                        'privacy'
-                    );
-                    ?>
 
-                    <button type="submit" class="primary-button">Create Account</button>
+                    </section>
+
+                    <div class="cb-wizard-navigation" id="cb-wizard-navigation">
+                        <button type="button" class="cb-wizard-back" id="cb-wizard-back" hidden><span aria-hidden="true">←</span> Back</button>
+                        <p class="cb-wizard-navigation-note" id="cb-wizard-navigation-note">Step 1 of 5</p>
+                        <button type="button" class="primary-button cb-wizard-next" id="cb-wizard-next" hidden>Continue <span aria-hidden="true">→</span></button>
+                        <button type="submit" class="primary-button cb-wizard-submit" id="cb-wizard-submit">Create Account <span aria-hidden="true">→</span></button>
+                    </div>
                     
                     <p class="form-footer cb-register-login-footer">
                         Already have an account? <a href="login.php">Log in</a>
@@ -1084,10 +1092,10 @@ $questions = [
     </main>
 
     <!-- Frontend Validation Script -->
-    <script src="js/registration_form.js?v=2" defer></script>
-    <script src="js/username_availability.js?v=1" defer></script>
+    <script src="js/registration_form.js?v=6" defer></script>
+    <script src="js/username_availability.js?v=2" defer></script>
     <script src="js/name_extension.js?v=1" defer></script>
-    <script src="js/registration_password.js?v=1" defer></script>
+    <script src="js/registration_password.js?v=5" defer></script>
     <script src="js/registration_age.js?v=1" defer></script>
     <?php cbRenderPublicFooter(); ?>
 </body>

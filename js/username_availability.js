@@ -6,7 +6,7 @@
     const status = document.getElementById('username-status');
     if (!input || !status) return;
 
-    const min = input.minLength > 0 ? input.minLength : 7;
+    const min = input.minLength > 0 ? input.minLength : 6;
     const max = input.maxLength > 0 ? input.maxLength : 20;
     let debounceTimer = null;
     let currentRequest = null;

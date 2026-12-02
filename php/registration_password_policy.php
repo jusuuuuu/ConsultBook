@@ -1,7 +1,7 @@
 <?php
 /**
  * ConsultBook registration-password rules.
- * Consistent with the existing Change Password policy.
+ * Registration accepts only passwords rated Strong by the meter.
  */
 
 require_once __DIR__ . '/security_policy.php';
@@ -58,11 +58,11 @@ function cbRegistrationPasswordErrors(
             CB_PASSWORD_MAX_LENGTH
         );
 
-    } elseif (cbRegistrationPasswordStrength($password) === 'Weak') {
+    } elseif (cbRegistrationPasswordStrength($password) !== 'Strong') {
 
         $errors['password'] =
-            'Password is too weak. Include at least three of: ' .
-            'lowercase letters, uppercase letters, numbers, and symbols.';
+            'A Strong password is required: use at least 12 characters with ' .
+            'uppercase letters, lowercase letters, numbers, and symbols.';
     }
 
     if (!is_string($confirmation) || $confirmation === '') {
