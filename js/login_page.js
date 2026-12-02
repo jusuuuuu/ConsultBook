@@ -86,28 +86,6 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-    // Disable registration during lockout,
-    // but keep Forgot Password accessible.
-
-    const registerLink = document.querySelector(
-        '.cb-login-register'
-    );
-
-    if (registerLink) {
-
-        registerLink.classList.add(
-            'cb-login-link-locked'
-        );
-
-        registerLink.setAttribute(
-            'aria-disabled',
-            'true'
-        );
-
-        registerLink.removeAttribute('href');
-        registerLink.tabIndex = -1;
-    }
-
     let timeLeft = parseInt(
         countdown.dataset.time,
         10

@@ -9,8 +9,9 @@ require_once 'php/mailer.php';
 
 $conn = getDB();
 $errors = [];
-$show_forgot = false;
+$show_forgot = ($_SESSION['cb_login_form_failures'] ?? 0) >= CB_FORGOT_LINK_FAILURES;
 $lockout_seconds = null;
+$remaining_attempts = null; // Only for a registered account after an incorrect password.
 
 // =========================================
 // CONSULTBOOK CENTRALIZED SECURITY SETTINGS
@@ -110,6 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($errors)) {
             } else {
                 // Verify Password
                 if (password_verify($password, $user['password_hash'])) {
+                    unset($_SESSION['cb_login_form_failures']);
+                    $show_forgot = false;
                     
                     // Check if Verified (Registration OTP)
                     if ($user['is_verified'] == 0) {
@@ -214,6 +217,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($errors)) {
                     }
                 } else {
                     // WRONG PASSWORD
+                    $_SESSION['cb_login_form_failures'] =
+                        (int)($_SESSION['cb_login_form_failures'] ?? 0) + 1;
+                    $show_forgot = $_SESSION['cb_login_form_failures'] >= CB_FORGOT_LINK_FAILURES;
                     $new_fails = $user['failed_attempts'] + 1;
                     $lock_until = NULL;
                     $event = 'LOGIN_FAILED';
@@ -263,17 +269,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($errors)) {
                         $errors[] = "Too many failed attempts. Account locked for";
                         $show_forgot = true;
                     } else {
+                        // The stored counter is authoritative (including recovery failures).
+                        // Each lockout tier follows three failed credential attempts.
+                        $remaining_attempts = 3 - ($new_fails % 3);
                         $errors[] = "Invalid username or password.";
                     }
                 }
             }
         } else {
             // USERNAME NOT FOUND
+            $_SESSION['cb_login_form_failures'] =
+                (int)($_SESSION['cb_login_form_failures'] ?? 0) + 1;
+            $show_forgot = $_SESSION['cb_login_form_failures'] >= CB_FORGOT_LINK_FAILURES;
             logActivity($conn, 'LOGIN_FAILED', $username, null, "Username not found.");
             $errors[] = "Invalid username or password.";
             // Simulate delay to prevent timing attacks
             usleep(rand(200000, 500000)); 
         }
+    }
+}
+
+// Redirect failed login submissions to a fresh GET page. In particular,
+// returning from Forgot Password must not revisit a POST in browser history.
+// Only messages, countdown data and username are saved; never the password.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $_SESSION['cb_login_feedback'] = [
+        'errors' => $errors,
+        'remaining_attempts' => $remaining_attempts,
+        'lockout_deadline' => $lockout_seconds === null ? null : time() + $lockout_seconds,
+        'username' => $username ?? ''
+    ];
+    header('Location: login.php', true, 303);
+    exit;
+}
+
+$login_username_value = '';
+$login_feedback = $_SESSION['cb_login_feedback'] ?? null;
+unset($_SESSION['cb_login_feedback']);
+if (is_array($login_feedback)) {
+    foreach (($login_feedback['errors'] ?? []) as $message) {
+        if (is_string($message) && !in_array($message, $errors, true)) {
+            $errors[] = $message;
+        }
+    }
+    if (is_int($login_feedback['remaining_attempts'] ?? null)) {
+        $remaining_attempts = $login_feedback['remaining_attempts'];
+    }
+    if (is_int($login_feedback['lockout_deadline'] ?? null)) {
+        $lockout_seconds = max(0, $login_feedback['lockout_deadline'] - time());
+    }
+    if (is_string($login_feedback['username'] ?? null)) {
+        $login_username_value = $login_feedback['username'];
     }
 }
 
@@ -287,47 +333,62 @@ $csrf = generateCSRF();
     <title>Login | ConsultBook</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/classic_footer.css?v=1">
-    <link rel="stylesheet" href="css/login_page.css?v=1">
     <link rel="stylesheet" href="css/redesign.css?v=1">
+    <link rel="stylesheet" href="css/login_page.css?v=2">
 </head>
 <body class="cb-redesign cb-public cb-page-login">
     <?php require_once __DIR__ . '/php/public_layout.php'; ?>
-    <main class="page-container">
-        <section class="branding-section" aria-label="ConsultBook introduction">
-      <div class="cb-brandline">
-        <span class="cb-brand-mark" aria-hidden="true">CB</span>
-        <div><strong>ConsultBook</strong><small>Student Consultation Booking System</small></div>
-      </div>
-      <div class="cb-login-intro">
-        <h1>Consultations,<br>booked without the<br>back-and-forth.</h1>
-        <p>Find an open slot with your instructor, confirm in seconds, and keep every session in one place.</p>
-        <div class="cb-example-slot" aria-label="Example consultation card">
-          <div class="cb-slot-day"><small>MON</small><strong>15</strong></div>
-          <div><b>09:00 – 10:00 AM</b><span>Example consultation appointment</span></div>
-          <em>Open</em>
-        </div>
-        <div class="cb-example-slot" aria-label="Example consultation card">
-          <div class="cb-slot-day"><small>TUE</small><strong>16</strong></div>
-          <div><b>10:00 – 11:00 AM</b><span>Example consultation appointment</span></div>
-          <em>Open</em>
-        </div>
-      </div>
-      <p class="cb-login-secure">◇ Secure access for students and faculty · Two-step verification</p>
-    </section>
+    <main class="page-container cb-login-main">
+        <aside class="cb-login-rail" aria-label="ConsultBook introduction">
+            <div class="cb-brandline">
+                <span class="cb-brand-mark" aria-hidden="true">CB</span>
+                <div><strong>ConsultBook</strong><small>Student Consultation Booking System</small></div>
+            </div>
 
-        <section class="form-section">
-            <div class="form-container">
-                <div class="form-header">
-                    <span class="cb-auth-eyebrow">Sign in</span>
-                    <h2>Welcome back</h2>
-                    <p>Sign in to manage your consultations.</p>
+            <div class="cb-login-rail-content">
+                <span class="cb-login-kicker">WELCOME TO YOUR CAMPUS HUB</span>
+                <h1>Make room for <em>great conversations.</em></h1>
+                <p>One secure space to connect with your instructor, find the right time, and stay on top of every consultation.</p>
+
+                <div class="cb-login-feature" aria-label="How ConsultBook works">
+                    <div class="cb-login-feature-icon" aria-hidden="true">01</div>
+                    <div><strong>Find a time</strong><span>Discover consultation availability.</span></div>
+                </div>
+                <div class="cb-login-feature">
+                    <div class="cb-login-feature-icon" aria-hidden="true">02</div>
+                    <div><strong>Book with confidence</strong><span>See your appointments in one place.</span></div>
+                </div>
+                <div class="cb-login-feature">
+                    <div class="cb-login-feature-icon" aria-hidden="true">03</div>
+                    <div><strong>Stay connected</strong><span>Keep your academic conversations organized.</span></div>
+                </div>
+            </div>
+
+            <div class="cb-login-rail-bottom">
+                <span class="cb-login-sparkle" aria-hidden="true">✦</span>
+                <div><strong>Secure by design</strong><span>Protected sign-in and email verification.</span></div>
+            </div>
+        </aside>
+
+        <section class="form-section cb-login-form-section" aria-labelledby="cb-login-title">
+            <div class="form-container cb-login-card">
+                <div class="cb-login-card-top">
+                    <span class="cb-auth-eyebrow">YOUR ACCOUNT, YOUR SPACE</span>
+                    <span class="cb-login-card-badge">SECURE SIGN IN</span>
+                </div>
+                <div class="form-header cb-login-heading">
+                    <h2 id="cb-login-title">Welcome back<span class="cb-login-period">.</span></h2>
+                    <p>Enter your credentials to continue to ConsultBook.</p>
                 </div>
 
                 <?php if (!empty($errors)): ?>
-                    <div class="form-feedback error cb-login-feedback">
+                    <div class="form-feedback error cb-login-feedback" role="alert">
                         <?php foreach ($errors as $e): ?>
                             <div>
                                 <?= htmlspecialchars((string)$e, ENT_QUOTES, 'UTF-8') ?>
+                                <?php if ($remaining_attempts !== null && $e === 'Invalid username or password.'): ?>
+                                    <strong><?= (int)$remaining_attempts ?> <?= $remaining_attempts === 1 ? 'attempt' : 'attempts' ?> remaining before the next account lockout.</strong>
+                                <?php endif; ?>
                                 <?php if ($lockout_seconds !== null && in_array($e, [
                                     'Account locked. Please wait',
                                     'Too many failed attempts. Account locked for'
@@ -340,72 +401,46 @@ $csrf = generateCSRF();
                 <?php endif; ?>
 
                 <?php if (isset($_SESSION['register_success'])): ?>
-                    <div class="form-feedback success cb-login-feedback">
+                    <div class="form-feedback success cb-login-feedback" role="status">
                         <?= htmlspecialchars((string)$_SESSION['register_success'], ENT_QUOTES, 'UTF-8'); unset($_SESSION['register_success']); ?>
                     </div>
                 <?php endif; ?>
 
-                <form action="login.php" method="POST">
+                <form action="login.php" method="POST" class="cb-login-form">
                     <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-
                     <div class="form-group">
-                        <label>Username<span class="cb-required">*</span></label>
-                        <input type="text" name="username" placeholder="Enter your username" autocomplete="username" required value="<?= htmlspecialchars(is_string($_POST['username'] ?? null) ? $_POST['username'] : '', ENT_QUOTES, 'UTF-8') ?>">
+                        <label for="login-username">Username<span class="cb-required">*</span></label>
+                        <input type="text" id="login-username" name="username" placeholder="Enter your username" autocomplete="username" required value="<?= htmlspecialchars($login_username_value, ENT_QUOTES, 'UTF-8') ?>">
                     </div>
-
                     <div class="form-group">
-                        <label>Password<span class="cb-required">*</span></label>
+                        <label for="password">Password<span class="cb-required">*</span></label>
                         <div class="password-wrapper">
                             <input type="password" name="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
-                            <button type="button" class="password-toggle" id="togglePass">Show</button>
+                            <button type="button" class="password-toggle" id="togglePass" aria-label="Show password">Show</button>
                         </div>
                     </div>
-
-                    
-                    <div class="form-group">
-                        <label>
-                            CAPTCHA<span class="cb-required">*</span>
-                        </label>
+                    <div class="form-group cb-login-captcha-group">
+                        <div class="cb-login-captcha-label">
+                            <label for="login-captcha">Security verification<span class="cb-required">*</span></label>
+                            <span>Click the image to refresh</span>
+                        </div>
                         <div class="cb-login-captcha-row">
-                            <img
-                                src="captcha.php"
-                                alt="CAPTCHA"
-                                id="loginCaptcha"
-                                class="cb-login-captcha-image"
-                                role="button"
-                                tabindex="0"
-                                aria-label="Refresh CAPTCHA"
-                            >
-                            <input
-                                type="text"
-                                name="captcha"
-                                placeholder="Enter 5 chars"
-                                required
-                                class="cb-login-captcha-input"
-                            >
+                            <img src="captcha.php" alt="CAPTCHA challenge" id="loginCaptcha"
+                                class="cb-login-captcha-image" role="button" tabindex="0" aria-label="Refresh CAPTCHA">
+                            <input type="text" id="login-captcha" name="captcha" placeholder="Enter 5 characters" required maxlength="5" class="cb-login-captcha-input" autocomplete="off">
                         </div>
                     </div>
 
-                    <button type="submit" class="primary-button" id="loginBtn">Log In</button>
-     
+                    <button type="submit" class="primary-button cb-login-submit" id="loginBtn">Log in securely <span aria-hidden="true">→</span></button>
+
                     <div class="cb-login-links">
                         <?php if ($show_forgot): ?>
-                            <a
-                                href="forgot_password.php"
-                                class="cb-login-forgot"
-                            >
-                                Forgot Password? Reset Here
-                            </a>
-                        <?php else: ?>
-                            <a
-                                href="register.php"
-                                class="cb-login-register"
-                            >
-                                Please register here
-                            </a>
+                            <a href="forgot_password.php" class="cb-login-forgot">Forgot Password? Reset Here</a>
                         <?php endif; ?>
+                        <a href="register.php" class="cb-login-register">New to ConsultBook? <strong>Create an account</strong></a>
                     </div>
                 </form>
+                <p class="cb-login-privacy-note"><span aria-hidden="true">◇</span> Your account is protected by email verification.</p>
             </div>
         </section>
     </main>
