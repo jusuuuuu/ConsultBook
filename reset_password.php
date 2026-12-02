@@ -284,7 +284,7 @@ $csrf = generateCSRF();
                             autocomplete="one-time-code"
                             required
                             class="cb-reset-code"
-                        >
+                         placeholder="Enter the 6-digit code">
                     </div>
                     <button type="submit" class="primary-button">Verify Code</button>
                 </form>
@@ -298,6 +298,9 @@ $csrf = generateCSRF();
                             <?= $cooldown > 0 ? 'Resend in ' . $cooldown . 's' : 'Resend OTP' ?>
                         </button>
                     </form>
+                </div>
+                <div class="cb-reset-back-row">
+                    <a href="forgot_password.php" class="btn btn-secondary">← Back to recovery</a>
                 </div>
             </div>
         </section>

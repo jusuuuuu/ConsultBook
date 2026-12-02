@@ -179,6 +179,67 @@ function cbRecordFailedRecoveryAnswer(mysqli $conn, string $username, int $userI
     }
 }
 
+// The challenge is kept in the session, never in the URL. A successful
+// POST redirects to a GET so browser Back cannot replay a security answer.
+function cbRecoveryQuestionChallengeValid(array $questions): bool
+{
+    $challengeTime = $_SESSION['reset_question_time'] ?? null;
+    $challengeUsername = $_SESSION['reset_question_username'] ?? null;
+    $challengeUserId = $_SESSION['reset_question_user_id'] ?? null;
+    $questionIds = $_SESSION['reset_question_ids'] ?? null;
+    $now = time();
+
+    if (
+        !is_int($challengeTime) || $challengeTime > $now ||
+        ($now - $challengeTime) > 300 ||
+        !is_string($challengeUsername) || $challengeUsername === '' ||
+        !is_int($challengeUserId) ||
+        !is_array($questionIds) || count($questionIds) !== 3 ||
+        count(array_unique($questionIds)) !== 3
+    ) {
+        return false;
+    }
+
+    foreach ($questionIds as $id) {
+        if (!is_int($id) || !isset($questions[$id])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    // One-time feedback, so refreshes and Back remain harmless GET requests.
+    $flash = $_SESSION['cb_recovery_flash_errors'] ?? null;
+    unset($_SESSION['cb_recovery_flash_errors']);
+    if (is_array($flash)) {
+        $errors = array_values(array_filter($flash, 'is_string'));
+    }
+
+    if (($_GET['step'] ?? null) === 'questions') {
+        if (cbRecoveryQuestionChallengeValid($questions)) {
+            $step = 2;
+            $questionIds = $_SESSION['reset_question_ids'];
+        } else {
+            // Once the OTP has been issued, the old question challenge is
+            // intentionally cleared. Browser Back should return safely to
+            // the start instead of showing an expired POST page.
+            if (($_SESSION['reset_step'] ?? null) === 2) {
+                header('Location: forgot_password.php');
+                exit;
+            }
+            unset(
+                $_SESSION['reset_question_user_id'],
+                $_SESSION['reset_question_username'],
+                $_SESSION['reset_question_time'],
+                $_SESSION['reset_question_id'],
+                $_SESSION['reset_question_ids']
+            );
+            $errors[] = 'Recovery verification expired. Start again and complete the CAPTCHA.';
+        }
+    }
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $csrfToken = $_POST['csrf_token'] ?? null;
 
@@ -252,32 +313,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
             }
         } elseif ($action === 'answer_question') {
-            $now = time();
-            $challengeTime = $_SESSION['reset_question_time'] ?? null;
             $challengeUsername = $_SESSION['reset_question_username'] ?? null;
             $challengeUserId = $_SESSION['reset_question_user_id'] ?? null;
             $questionIds = $_SESSION['reset_question_ids'] ?? [];
-
-            $challengeValid = (
-                is_int($challengeTime) &&
-                $challengeTime <= $now &&
-                ($now - $challengeTime) <= 300 &&
-                is_string($challengeUsername) &&
-                $challengeUsername !== '' &&
-                is_int($challengeUserId) &&
-                is_array($questionIds) &&
-                count($questionIds) === 3 &&
-                count(array_unique($questionIds)) === 3
-            );
-
-            if ($challengeValid) {
-                foreach ($questionIds as $id) {
-                    if (!is_int($id) || !isset($questions[$id])) {
-                        $challengeValid = false;
-                        break;
-                    }
-                }
-            }
+            $challengeValid = cbRecoveryQuestionChallengeValid($questions);
 
             if (!$challengeValid) {
                 unset(
@@ -490,7 +529,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                                 );
                                 $_SESSION['reset_user_id'] = $realUserId;
                                 $_SESSION['reset_step'] = 2;
-                                header('Location: reset_password.php');
+                                header('Location: reset_password.php', true, 303);
                                 exit;
                             }
 
@@ -516,6 +555,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $errors[] = 'Unknown action. Please use the recovery form.';
         }
     }
+    // Post/Redirect/Get for both steps, including validation errors. This
+    // prevents ERR_CACHE_MISS and prevents accidental repeated lockout counts
+    // when a user refreshes or navigates Back after answering a question.
+    if (http_response_code() !== 403) {
+        if ($errors) {
+            $_SESSION['cb_recovery_flash_errors'] = $errors;
+        }
+        $location = $step === 2
+            ? 'forgot_password.php?step=questions'
+            : 'forgot_password.php';
+        header('Location: ' . $location, true, 303);
+        exit;
+    }
 }
 
 $csrf = generateCSRF();
@@ -527,7 +579,7 @@ $csrf = generateCSRF();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forgot Password | ConsultBook</title>
     <link rel="stylesheet" href="css/style.css?v=idle-modal-2">
-    <link rel="stylesheet" href="css/forgot_password_page.css?v=1">
+    <link rel="stylesheet" href="css/forgot_password_page.css?v=2">
     <link rel="stylesheet" href="css/classic_footer.css?v=1">
     <link rel="stylesheet" href="css/redesign.css?v=1">
 </head>
@@ -561,7 +613,7 @@ $csrf = generateCSRF();
                         <div class="form-group">
                             <label for="cb-recovery-username">Username<span class="cb-required">*</span></label>
                             <input id="cb-recovery-username" type="text" name="username"
-                                required autocomplete="username">
+                                required autocomplete="username" placeholder="Enter your username">
                         </div>
                     
                         <div class="form-group">
@@ -584,12 +636,15 @@ $csrf = generateCSRF();
                                     name="captcha"
                                     required
                                     class="cb-recovery-captcha-input"
-                                >
+                                 placeholder="Enter the 5-character code">
                             </div>
                         </div>
 
                         <button type="submit" class="primary-button">Next</button>
                     </form>
+                    <nav class="cb-recovery-back-row" aria-label="Recovery navigation">
+                        <a href="login.php" class="btn btn-secondary">← Back to login</a>
+                    </nav>
                 <?php else: ?>
                     <form action="forgot_password.php" method="POST">
                         <input type="hidden" name="csrf_token"
@@ -625,6 +680,9 @@ $csrf = generateCSRF();
 
                         <button type="submit" class="primary-button">Verify Answer</button>
                     </form>
+                    <nav class="cb-recovery-back-row" aria-label="Recovery navigation">
+                        <a href="forgot_password.php" class="btn btn-secondary">← Back</a>
+                    </nav>
                 <?php endif; ?>
             </div>
         </section>
